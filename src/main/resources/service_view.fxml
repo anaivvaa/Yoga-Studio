@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="439.0" prefWidth="742.0" style="-fx-background-color: d5ebff;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.yogastudio.controller.ServiceController">
+   <children>
+      <AnchorPane layoutX="13.0" layoutY="21.0" prefHeight="392.0" prefWidth="714.0" style="-fx-background-color: ffffff; -fx-background-radius: 7;">
+         <children>
+            <Label layoutX="73.0" layoutY="15.0" prefHeight="26.0" prefWidth="172.0" text="Service/Schedule">
+               <font>
+                  <Font name="Quicksand Bold" size="18.0" />
+               </font>
+            </Label>
+            <TableView layoutX="-1.0" layoutY="55.0" prefHeight="126.0" prefWidth="714.0">
+              <columns>
+                <TableColumn prefWidth="104.80001831054688" text="Name" />
+                <TableColumn prefWidth="96.0" text="Type" />
+                  <TableColumn prefWidth="91.20001220703125" text="Address" />
+                  <TableColumn prefWidth="52.0" text="Price" />
+                  <TableColumn prefWidth="96.0" text="Trainer" />
+                  <TableColumn prefWidth="79.199951171875" text="Max Part" />
+                  <TableColumn minWidth="4.0" prefWidth="54.39996337890625" text="Date/Time" />
+                  <TableColumn prefWidth="68.79998779296875" text="Duration" />
+                  <TableColumn prefWidth="69.59995117187498" text="Branch" />
+              </columns>
+            </TableView>
+            <Button layoutX="493.0" layoutY="200.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="142.0" style="-fx-background-color: d5ebff;" text="Add">
+               <font>
+                  <Font name="Quicksand Medium" size="12.0" />
+               </font>
+            </Button>
+            <Button layoutX="493.0" layoutY="236.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="142.0" style="-fx-background-color: d5ebff;" text="Edit">
+               <font>
+                  <Font name="Quicksand Medium" size="12.0" />
+               </font></Button>
+            <Button layoutX="493.0" layoutY="275.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="142.0" style="-fx-background-color: e1f573;" text="Delete" />
+            <TextField layoutX="528.0" layoutY="15.0" prefHeight="23.0" prefWidth="141.0" promptText="Search by name" />
+            <ImageView fitHeight="42.0" fitWidth="75.0" layoutX="14.0" layoutY="8.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../../../../Downloads/lotus%20(1).png" />
+               </image>
+            </ImageView>
+            <Button layoutX="493.0" layoutY="313.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="142.0" style="-fx-background-color: d5ebff;" text="Available spots">
+               <font>
+                  <Font name="Quicksand Medium" size="12.0" />
+               </font>
+            </Button>
+            <DatePicker layoutX="170.0" layoutY="200.0" prefHeight="26.0" prefWidth="150.0" style="-fx-background-color: e1f573;" />
+            <Button layoutX="339.0" layoutY="314.0" mnemonicParsing="false" prefHeight="23.0" prefWidth="142.0" style="-fx-background-color: d5ebff;" text="Available trainers">
+               <font>
+                  <Font name="Quicksand Medium" size="12.0" />
+               </font>
+            </Button>
+            <ComboBox layoutX="335.0" layoutY="235.0" prefHeight="26.0" prefWidth="150.0" promptText="Type" style="-fx-background-color: e1f573;" />
+            <ComboBox layoutX="335.0" layoutY="199.0" prefHeight="26.0" prefWidth="150.0" promptText="Trainer" style="-fx-background-color: e1f573;" />
+            <Button layoutX="10.0" layoutY="237.0" mnemonicParsing="false" prefHeight="23.0" prefWidth="150.0" style="-fx-background-color: d5ebff;" text="Enroll client">
+               <font>
+                  <Font name="Quicksand Medium" size="12.0" />
+               </font>
+            </Button>
+            <ComboBox layoutX="335.0" layoutY="275.0" prefHeight="26.0" prefWidth="150.0" promptText="Branch" style="-fx-background-color: e1f573;" />
+            <Label layoutX="10.0" layoutY="10.0" />
+            <ComboBox layoutX="10.0" layoutY="200.0" prefWidth="150.0" promptText="Client" style="-fx-background-color: e1f573;" />
+            <TextField layoutX="170.0" layoutY="275.0" />
+            <TextField layoutX="170.0" layoutY="313.0" />
+            <TextField layoutX="170.0" layoutY="351.0" />
+            <ComboBox layoutX="169.0" layoutY="236.0" prefWidth="150.0" promptText="Time" style="-fx-background-color: e1f573;" />
+         </children>
+         <padding>
+            <Insets bottom="20.0" />
+         </padding>
+      </AnchorPane>
+   </children>
+
+
+</AnchorPane>

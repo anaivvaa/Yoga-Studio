@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="400.0" prefWidth="700.0" style="-fx-background-color: d5ebff;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.yogastudio.controller.TrainerController">
+   <children>
+      <AnchorPane layoutX="22.0" layoutY="17.0" prefHeight="366.0" prefWidth="146.0" style="-fx-background-color: white; -fx-background-radius: 7;">
+         <children>
+            <Label layoutX="59.0" layoutY="20.0" text="Trainers">
+               <font>
+                  <Font name="Quicksand Bold" size="18.0" />
+               </font>
+            </Label>
+            <TextField fx:id="searchField" layoutX="13.0" layoutY="52.0" prefHeight="27.0" prefWidth="120.0" promptText="Search by name" />
+
+            <Button fx:id="addButton" layoutX="13.0" layoutY="126.0" mnemonicParsing="false" onAction="#addTrainer" prefHeight="42.0" prefWidth="120.0" style="-fx-background-color: d5ebff;" text="Add">
+               <font>
+                  <Font name="Quicksand Medium" size="12.0" />
+               </font>
+            </Button>
+
+            <Button fx:id="editButton" layoutX="13.0" layoutY="183.0" mnemonicParsing="false" onAction="#editTrainer" prefHeight="42.0" prefWidth="120.0" style="-fx-background-color: d5ebff;" text="Edit" />
+
+            <Button fx:id="deleteButton" layoutX="13.0" layoutY="241.0" mnemonicParsing="false" onAction="#deleteTrainer" prefHeight="42.0" prefWidth="120.0" style="-fx-background-color: e1f573;" text="Delete" />
+            <ImageView fitHeight="35.0" fitWidth="41.0" layoutX="13.0" layoutY="14.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../../images/lotus.png" />
+               </image>
+            </ImageView>
+         </children>
+      </AnchorPane>
+
+      <AnchorPane layoutX="178.0" layoutY="17.0" prefHeight="366.0" prefWidth="494.0" style="-fx-background-color: white; -fx-background-radius: 7;">
+         <children>
+            <TableView fx:id="trainerTable" layoutX="14.0" layoutY="10.0" prefHeight="226.0" prefWidth="472.0">
+               <columns>
+                  <TableColumn fx:id="nameColumn" prefWidth="102.4" text="Name" />
+                  <TableColumn fx:id="phoneColumn" prefWidth="95.2" text="Phone" />
+                  <TableColumn fx:id="emailColumn" prefWidth="84.0" text="Email" />
+                  <TableColumn fx:id="specializationColumn" prefWidth="122.39999389648438" text="Specialization" />
+                  <TableColumn fx:id="rateColumn" prefWidth="67.20001220703125" text="Price/hour" />
+               </columns>
+            </TableView>
+
+            <TextField fx:id="nameField" layoutX="15.0" layoutY="243.0" promptText="Name" />
+            <TextField fx:id="phoneField" layoutX="14.0" layoutY="282.0" prefHeight="27.0" prefWidth="150.0" promptText="Phone" />
+            <TextField fx:id="emailField" layoutX="15.0" layoutY="325.0" prefHeight="26.0" prefWidth="150.0" promptText="Email" />
+            <ComboBox fx:id="specializationComboBox" layoutX="190.0" layoutY="243.0" prefWidth="150.0" promptText="Specialization" style="-fx-background-color: d5ebff;" />
+            <TextField fx:id="rateField" layoutX="190.0" layoutY="282.0" prefHeight="26.0" prefWidth="150.0" promptText="Price/hour" />
+         </children>
+      </AnchorPane>
+   </children>
+</AnchorPane>

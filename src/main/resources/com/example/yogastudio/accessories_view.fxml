@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="400.0" prefWidth="700.0" style="-fx-background-color: d5ebff;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.yogastudio.controller.AccessoriesController">
+    <children>
+        <AnchorPane layoutX="14.0" layoutY="23.0" prefHeight="354.0" prefWidth="151.0" style="-fx-background-color: white; -fx-background-radius: 7;">
+            <children>
+                <Label layoutX="37.0" layoutY="23.0" prefHeight="26.0" prefWidth="103.0" text="Accessories">
+                    <font>
+                        <Font name="Quicksand Bold" size="18.0" />
+                    </font>
+                </Label>
+                <TextField fx:id="searchField" layoutX="8.0" layoutY="57.0" prefHeight="26.0" prefWidth="136.0" promptText="Search by name" />
+                <Button layoutX="14.0" layoutY="205.0" mnemonicParsing="false" onAction="#handleAdd" prefHeight="38.0" prefWidth="112.0" style="-fx-background-color: d5ebff;" text="Add accessory" />
+                <Button layoutX="14.0" layoutY="254.0" mnemonicParsing="false" onAction="#handleEdit" prefHeight="38.0" prefWidth="112.0" style="-fx-background-color: d5ebff;" text="Edit accessory" />
+                <Button layoutX="14.0" layoutY="301.0" mnemonicParsing="false" onAction="#handleDelete" prefHeight="38.0" prefWidth="112.0" style="-fx-background-color: d5ebff;" text="Delete accessory" />
+            <ImageView fitHeight="38.0" fitWidth="29.0" layoutX="8.0" layoutY="22.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../../images/lotus.png" />
+               </image>
+            </ImageView>
+            </children>
+        </AnchorPane>
+        <AnchorPane layoutX="182.0" layoutY="23.0" prefHeight="354.0" prefWidth="503.0" style="-fx-background-color: white; -fx-background-radius: 7;">
+            <children>
+                <TableView fx:id="accessoryTable" layoutX="10.0" layoutY="28.0" prefHeight="178.0" prefWidth="482.0">
+                    <columns>
+                        <TableColumn fx:id="nameColumn" prefWidth="99.199951171875" text="Name" />
+                        <TableColumn fx:id="priceColumn" text="Price" />
+                        <TableColumn fx:id="quantityColumn" prefWidth="77.5999755859375" text="Quantity" />
+                        <TableColumn fx:id="purchaseDateColumn" prefWidth="95.0" text="Purchase date" />
+                        <TableColumn fx:id="branchColumn" prefWidth="129.5999755859375" text="Branch" />
+                    </columns>
+                </TableView>
+                <GridPane layoutX="18.0" layoutY="207.0" prefHeight="134.0" prefWidth="357.0">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="309.60003662109375" minWidth="10.0" prefWidth="98.79996337890626" />
+                        <ColumnConstraints hgrow="SOMETIMES" maxWidth="364.7999633789062" minWidth="10.0" prefWidth="240.4000366210938" />
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints prefHeight="30.0" vgrow="SOMETIMES" />
+                        <RowConstraints prefHeight="30.0" vgrow="SOMETIMES" />
+                        <RowConstraints prefHeight="30.0" vgrow="SOMETIMES" />
+                        <RowConstraints prefHeight="30.0" vgrow="SOMETIMES" />
+                        <RowConstraints prefHeight="30.0" vgrow="SOMETIMES" />
+                    </rowConstraints>
+                    <children>
+                        <Label text="Name:" GridPane.rowIndex="0" />
+                        <TextField fx:id="nameField" prefHeight="23.0" prefWidth="222.0" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                        <Label text="Price:" GridPane.rowIndex="1" />
+                        <TextField fx:id="priceField" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                        <Label text="Quantity:" GridPane.rowIndex="2" />
+                        <TextField fx:id="quantityField" prefHeight="26.0" prefWidth="217.0" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                        <Label text="Purchase date:" GridPane.rowIndex="3" />
+                        <TextField fx:id="dateField" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                        <Label text="Branch:" GridPane.rowIndex="4" />
+                        <TextField fx:id="branchField" prefHeight="28.0" prefWidth="224.0" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                    </children>
+                </GridPane>
+            </children>
+        </AnchorPane>
+    </children>
+</AnchorPane>

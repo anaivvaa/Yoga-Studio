@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="400.0" prefWidth="700.0" style="-fx-background-color: d4eaff;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.yogastudio.controller.LoadingController">
+   <children>
+      <Label layoutX="235.0" layoutY="14.0" prefHeight="86.0" prefWidth="222.0" text="Welcome to" textFill="#2c3e50">
+         <font>
+            <Font name="Raleway Medium" size="36.0" />
+         </font>
+      </Label>
+      <Label layoutX="176.0" layoutY="78.0" text="My Yoga Application" textFill="#2c3e50">
+         <font>
+            <Font name="Raleway Medium" size="36.0" />
+         </font>
+      </Label>
+      <ImageView fitHeight="176.0" fitWidth="231.0" layoutX="251.0" layoutY="127.0" pickOnBounds="true" preserveRatio="true">
+         <image>
+            <Image url="@com/example/yogastudio/images/lotus.png" />
+         </image>
+      </ImageView>
+      <Label id="fx:id=&quot;loadingLabel&quot;" layoutX="304.0" layoutY="319.0" prefHeight="38.0" prefWidth="84.0" text="Loading..." textFill="#2f31de">
+         <font>
+            <Font size="18.0" />
+         </font>
+      </Label>
+   </children>
+</AnchorPane>

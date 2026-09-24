@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane prefHeight="400.0" prefWidth="700.0" style="-fx-background-color: d5ebff;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.yogastudio.controller.ContractController">
+
+    <children>
+        <!-- Левая панель -->
+        <AnchorPane layoutX="14.0" layoutY="21.0" prefHeight="358.0" prefWidth="158.0" style="-fx-background-color: white; -fx-background-radius: 7;">
+            <children>
+                <Label layoutX="57.0" layoutY="14.0" text="Contract">
+                    <font>
+                        <Font name="Quicksand Bold" size="18.0" />
+                    </font>
+                </Label>
+
+                <TextField fx:id="searchField" layoutX="18.0" layoutY="50.0" prefHeight="26.0" prefWidth="114.0" promptText="Search by name" />
+                <Button layoutX="19.0" layoutY="89.0" onAction="#addContract" prefHeight="32.0" prefWidth="114.0" style="-fx-background-color: d5ebff;" text="    Add contract" />
+                <Button layoutX="19.0" layoutY="138.0" onAction="#markAsPaid" prefHeight="32.0" prefWidth="114.0" style="-fx-background-color: e1f573;" text="Mark as Paid" />
+                <Button layoutX="18.0" layoutY="186.0" onAction="#calculateCost" prefHeight="32.0" prefWidth="114.0" style="-fx-background-color: e1f573;" text="Calculate Cost" />
+                <Button layoutX="18.0" layoutY="236.0" onAction="#editContract" prefHeight="32.0" prefWidth="114.0" style="-fx-background-color: d5ebff;" text="Edit contract" />
+                <Button layoutX="19.0" layoutY="286.0" onAction="#deleteContract" prefHeight="32.0" prefWidth="114.0" style="-fx-background-color: d5ebff;" text="Delete contract" />
+            <ImageView fitHeight="32.0" fitWidth="37.0" layoutX="18.0" layoutY="13.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@../../../images/lotus.png" />
+               </image>
+            </ImageView>
+            </children>
+        </AnchorPane>
+
+        <!-- Правая панель -->
+        <AnchorPane layoutX="180.0" layoutY="21.0" prefHeight="358.0" prefWidth="498.0" style="-fx-background-color: white; -fx-background-radius: 7;">
+            <children>
+                <!-- Таблица -->
+                <TableView fx:id="contractTable" layoutX="-1.0" layoutY="16.0" prefHeight="183.0" prefWidth="506.0">
+                    <columns>
+                        <TableColumn fx:id="nameColumn" prefWidth="75.0" text="Name" />
+                        <TableColumn fx:id="serviceColumn" prefWidth="75.0" text="Service" />
+                        <TableColumn fx:id="startDateColumn" prefWidth="75.0" text="Day start" />
+                        <TableColumn fx:id="endDateColumn" prefWidth="75.0" text="Date end" />
+                        <TableColumn fx:id="paymentTypeColumn" prefWidth="75.0" text="Payment type" />
+                        <TableColumn fx:id="paidColumn" prefWidth="51.0" text="IPaid" />
+                        <TableColumn fx:id="totalCostColumn" prefWidth="75.0" text="Total cost" />
+                    </columns>
+                </TableView>
+
+                <!-- Поля ввода -->
+                <TextField fx:id="nameField" layoutX="15.0" layoutY="213.0" promptText="Name" />
+                <DatePicker fx:id="startDatePicker" layoutX="177.0" layoutY="213.0" prefHeight="26.0" prefWidth="150.0" promptText="Date start" style="-fx-background-color: e1f573;" />
+                <DatePicker fx:id="endDatePicker" layoutX="177.0" layoutY="245.0" prefHeight="26.0" prefWidth="150.0" promptText="Date end" style="-fx-background-color: e1f573;" />
+                <ComboBox fx:id="paymentTypeComboBox" layoutX="341.0" layoutY="213.0" prefWidth="150.0" promptText="Payment type" style="-fx-background-color: d5ebff;" />
+                <ComboBox fx:id="serviceComboBox" layoutX="341.0" layoutY="246.0" prefWidth="150.0" promptText="Service" style="-fx-background-color: d5ebff;" />
+                <TextField fx:id="totalCostField" layoutX="15.0" layoutY="246.0" prefHeight="22.0" prefWidth="150.0" promptText="Total Cost" />
+                <CheckBox fx:id="paidCheckBox" layoutX="15.0" layoutY="283.0" mnemonicParsing="false" prefHeight="26.0" prefWidth="150.0" style="-fx-background-color: e1f573;" text="Paid" />
+
+            </children>
+        </AnchorPane>
+    </children>
+</AnchorPane>
