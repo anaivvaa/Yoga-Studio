@@ -2,8 +2,10 @@ package com.example.yogastudio.controller;
 
 import com.example.yogastudio.model.FileManager;
 import com.example.yogastudio.model.YogaBranch;
+import com.example.yogastudio.model.YogaServiceManager;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.input.MouseEvent;
@@ -28,8 +30,9 @@ public class BranchController {
     @FXML private TextField searchField;
 
     private final ObservableList<YogaBranch> branchList = FXCollections.observableArrayList();
+    private final FilteredList<YogaBranch> filteredList = new FilteredList<>(branchList);
     private final Pattern phonePattern = Pattern.compile("^\\+?[0-9\\s()-]{7,20}$");
-    private final Pattern namePattern = Pattern.compile("^[a-zA-Zа-яА-Я\\s-]{2,50}$");
+    private final Pattern namePattern = Pattern.compile("^[a-zA-Zа-яА-ЯЁё\\s-]{2,50}$");
 
     @FXML
     public void initialize() {
@@ -47,7 +50,7 @@ public class BranchController {
     private void loadBranches() {
         List<YogaBranch> branches = FileManager.readBranches();
         branchList.setAll(branches);
-        tableView.setItems(branchList);
+        tableView.setItems(filteredList);
     }
 
     @FXML
@@ -114,6 +117,8 @@ public class BranchController {
             }
 
             FileManager.editBranch(selected, updated);
+            YogaServiceManager.renameBranch(selected.getName(), updated.getName());
+            FileManager.renameAccessoryBranch(selected.getName(), updated.getName());
             int index = branchList.indexOf(selected);
             branchList.set(index, updated);
             clearInputs();
@@ -123,7 +128,7 @@ public class BranchController {
 
     private boolean isBranchExists(YogaBranch branch) {
         return branchList.stream()
-                .anyMatch(b -> b.getName().equalsIgnoreCase(branch.getName()) && !b.equals(branch));
+                .anyMatch(b -> b.getName().equalsIgnoreCase(branch.getName()));
     }
 
     private boolean isPhoneExists(String phone) {
@@ -132,19 +137,11 @@ public class BranchController {
     }
 
     private void filterBranches(String keyword) {
-        if (keyword == null || keyword.isEmpty()) {
-            tableView.setItems(branchList);
-        } else {
-            ObservableList<YogaBranch> filtered = FXCollections.observableArrayList();
-            for (YogaBranch branch : branchList) {
-                if (branch.getName().toLowerCase().contains(keyword.toLowerCase()) ||
-                        branch.getCity().toLowerCase().contains(keyword.toLowerCase()) ||
-                        branch.getContactPerson().toLowerCase().contains(keyword.toLowerCase())) {
-                    filtered.add(branch);
-                }
-            }
-            tableView.setItems(filtered);
-        }
+        String query = keyword == null ? "" : keyword.toLowerCase();
+        filteredList.setPredicate(branch -> query.isEmpty()
+                || branch.getName().toLowerCase().contains(query)
+                || branch.getCity().toLowerCase().contains(query)
+                || branch.getContactPerson().toLowerCase().contains(query));
     }
 
     private void onRowClick(MouseEvent event) {
@@ -167,6 +164,11 @@ public class BranchController {
 
         if (name.isEmpty() || address.isEmpty() || phone.isEmpty() || contact.isEmpty() || city.isEmpty()) {
             showAlert("Ошибка", "Все поля должны быть заполнены");
+            return null;
+        }
+
+        if (address.contains("|") || city.contains("|")) {
+            showAlert("Ошибка", "Символ | использовать нельзя");
             return null;
         }
 

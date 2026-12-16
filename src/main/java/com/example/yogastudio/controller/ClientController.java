@@ -1,7 +1,9 @@
 package com.example.yogastudio.controller;
 
 import com.example.yogastudio.model.Client;
+import com.example.yogastudio.model.ContractManager;
 import com.example.yogastudio.model.FileManager;
+import com.example.yogastudio.model.YogaServiceManager;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -58,7 +60,8 @@ public class ClientController {
         try {
             Client newClient = validateClientForm();
             if (newClient == null) return;
-            boolean exists = clientList.stream().anyMatch(c ->
+            // проверяем по всему списку, а не только по результатам поиска
+            boolean exists = FileManager.readClients().stream().anyMatch(c ->
                     c.getName().equalsIgnoreCase(newClient.getName()) &&
                             (c.getPhone().equals(newClient.getPhone()) || c.getEmail().equalsIgnoreCase(newClient.getEmail()))
             );
@@ -85,8 +88,15 @@ public class ClientController {
             confirmAlert.setHeaderText(null);
             confirmAlert.setContentText("Вы уверены, что хотите удалить клиента " + selected.getName() + "?");
 
-            if (confirmAlert.showAndWait().get() == ButtonType.OK) {
+            if (confirmAlert.showAndWait().filter(b -> b == ButtonType.OK).isPresent()) {
+                if (ContractManager.hasContractsForClient(selected.getName())
+                        && FileManager.readClients().stream()
+                        .filter(c -> c.getName().equals(selected.getName())).count() == 1) {
+                    showAlert("Ошибка", "У клиента есть договоры. Сначала удалите их в разделе Contracts.");
+                    return;
+                }
                 FileManager.deleteClient(selected);
+                YogaServiceManager.renameParticipant(selected, null);
                 clientList.remove(selected);
                 clearForm();
                 showInfo("Клиент удалён", "Клиент успешно удалён");
@@ -116,8 +126,11 @@ public class ClientController {
             Client updatedClient = validateClientForm();
             if (updatedClient == null) return;
 
-            boolean duplicate = clientList.stream()
-                    .filter(c -> c != selected)
+            // поля даты рождения в форме нет, поэтому сохраняем прежнюю
+            updatedClient.setBirthDate(selected.getBirthDate());
+
+            boolean duplicate = FileManager.readClients().stream()
+                    .filter(c -> !c.equals(selected))
                     .anyMatch(c ->
                             c.getName().equalsIgnoreCase(updatedClient.getName()) &&
                                     (c.getPhone().equals(updatedClient.getPhone()) || c.getEmail().equalsIgnoreCase(updatedClient.getEmail()))
@@ -132,6 +145,8 @@ public class ClientController {
                 return;
             }
             FileManager.updateClient(selected, updatedClient);
+            ContractManager.renameClient(selected.getName(), updatedClient.getName());
+            YogaServiceManager.renameParticipant(selected, updatedClient);
             int index = clientList.indexOf(selected);
             clientList.set(index, updatedClient);
             clearForm();
@@ -178,7 +193,7 @@ public class ClientController {
             return null;
         }
 
-        if (!name.matches("[А-Яа-яA-Za-z\\-\\s]{2,}")) {
+        if (!name.matches("[А-Яа-яЁёA-Za-z\\-\\s]{2,}")) {
             showAlert("Error", "Name must contain only letters");
             return null;
         }
@@ -191,6 +206,11 @@ public class ClientController {
         String phoneDigits = phone.replaceAll("[^0-9]", "");
         if (phoneDigits.length() < 10 || (!phone.startsWith("+7") && !phone.startsWith("8"))) {
             showAlert("Error", "Please enter a valid phone number");
+            return null;
+        }
+
+        if (address.contains("|") || email.contains("|") || phone.contains("|")) {
+            showAlert("Error", "The character | is not allowed");
             return null;
         }
 

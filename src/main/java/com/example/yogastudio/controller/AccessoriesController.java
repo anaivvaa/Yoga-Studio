@@ -7,7 +7,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.input.MouseEvent;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -53,7 +52,9 @@ public class AccessoriesController {
 
         loadAccessories();
 
-        accessoryTable.setOnMouseClicked(this::handleTableClick);
+        // выбор мышью и стрелками; если строка скрыта поиском, выбор снимается
+        accessoryTable.getSelectionModel().selectedItemProperty()
+                .addListener((obs, oldValue, newValue) -> showAccessory(newValue));
 
         searchField.textProperty().addListener((obs, oldText, newText) -> filterAccessories(newText));
     }
@@ -61,7 +62,8 @@ public class AccessoriesController {
     private void loadAccessories() {
         List<Accessory> list = FileManager.readAccessories();
         accessories = FXCollections.observableArrayList(list);
-        accessoryTable.setItems(accessories);
+        // после обновления списка оставляем действующий поиск
+        filterAccessories(searchField.getText());
     }
 
     private void filterAccessories(String keyword) {
@@ -72,8 +74,8 @@ public class AccessoriesController {
         }
     }
 
-    private void handleTableClick(MouseEvent event) {
-        selectedAccessory = accessoryTable.getSelectionModel().getSelectedItem();
+    private void showAccessory(Accessory accessory) {
+        selectedAccessory = accessory;
         if (selectedAccessory != null) {
             nameField.setText(selectedAccessory.getName());
             priceField.setText(String.valueOf(selectedAccessory.getPrice()));
@@ -143,7 +145,7 @@ public class AccessoriesController {
 
     private Accessory getAccessoryFromForm() throws Exception {
         String name = nameField.getText().trim();
-        double price = Double.parseDouble(priceField.getText());
+        double price = Double.parseDouble(priceField.getText().trim().replace(',', '.'));
         int quantity = Integer.parseInt(quantityField.getText());
         LocalDate date = LocalDate.parse(dateField.getText());
         String branchName = branchField.getText().trim();
@@ -164,9 +166,14 @@ public class AccessoriesController {
             throw new ValidationException("Название должно содержать от 2 до 50 символов (буквы, цифры, пробелы, дефисы)");
         }
 
+        String branchName = branchField.getText().trim();
+        if (branchName.isEmpty() || branchName.contains("|")) {
+            throw new ValidationException("Укажите название филиала (без символа |)");
+        }
+
         // Валидация цены
         try {
-            double price = Double.parseDouble(priceField.getText());
+            double price = Double.parseDouble(priceField.getText().trim().replace(',', '.'));
             if (price < MIN_PRICE || price > MAX_PRICE) {
                 throw new ValidationException(String.format("Цена должна быть от %.2f до %.2f", MIN_PRICE, MAX_PRICE));
             }
