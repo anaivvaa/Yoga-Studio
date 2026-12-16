@@ -115,15 +115,16 @@ public class ServiceController {
 
     @FXML
     private void handleAdd() {
-        try {
-            YogaService service = createServiceFromForm();
-            YogaServiceManager.addService(service);
-            serviceList.add(service);
-            clearForm();
-            showAlert("Успех", "Услуга успешно добавлена");
-        } catch (Exception e) {
-            showAlert("Ошибка", "Проверьте правильность введенных данных");
+        YogaService service = createServiceFromForm();
+        if (service == null) return;
+        if (isDuplicate(service, null)) {
+            showAlert("Ошибка", "Такое занятие уже есть: то же название, время и филиал");
+            return;
         }
+        YogaServiceManager.addService(service);
+        serviceList.add(service);
+        clearForm();
+        showAlert("Успех", "Услуга успешно добавлена");
     }
 
     @FXML
@@ -133,20 +134,30 @@ public class ServiceController {
             showAlert("Ошибка", "Выберите услугу для редактирования");
             return;
         }
-        try {
-            YogaService updated = createServiceFromForm();
-            if (updated.getTrainer().getSpecialization() != updated.getType()) {
-                showAlert("Ошибка", "Выбранный тренер не специализируется на " + updated.getType());
-                return;
-            }
-            YogaServiceManager.editService(selected, updated);
-            int index = serviceList.indexOf(selected);
-            serviceList.set(index, updated);
-            clearForm();
-            showAlert("Успех", "Услуга успешно обновлена");
-        } catch (Exception e) {
-            showAlert("Ошибка", "Проверьте правильность введенных данных");
+        YogaService updated = createServiceFromForm();
+        if (updated == null) return;
+        if (isDuplicate(updated, selected)) {
+            showAlert("Ошибка", "Такое занятие уже есть: то же название, время и филиал");
+            return;
         }
+        if (selected.getParticipants().size() > updated.getMaxParticipants()) {
+            showAlert("Ошибка", "Уже записано клиентов: " + selected.getParticipants().size()
+                    + ". Мест не может быть меньше.");
+            return;
+        }
+        updated.getParticipants().addAll(selected.getParticipants());
+        try {
+            YogaServiceManager.editService(selected, updated);
+        } catch (IllegalStateException e) {
+            showAlert("Ошибка", e.getMessage());
+            return;
+        }
+        if (!hasOtherServiceNamed(selected)) {
+            ContractManager.renameService(selected.getName(), updated.getName());
+        }
+        serviceList.set(indexOf(selected), updated);
+        clearForm();
+        showAlert("Успех", "Услуга успешно обновлена");
     }
 
     @FXML
@@ -156,16 +167,41 @@ public class ServiceController {
             showAlert("Ошибка", "Выберите услугу для удаления");
             return;
         }
+        if (!hasOtherServiceNamed(selected) && ContractManager.hasContractsForService(selected.getName())) {
+            showAlert("Ошибка", "На эту услугу есть договоры. Сначала удалите их в разделе Contracts.");
+            return;
+        }
         Alert confirm = new Alert(Alert.AlertType.CONFIRMATION, "Удалить выбранную услугу?", ButtonType.YES, ButtonType.NO);
         confirm.setTitle("Подтверждение удаления");
         confirm.setHeaderText(null);
         confirm.showAndWait().ifPresent(response -> {
             if (response == ButtonType.YES) {
                 YogaServiceManager.deleteService(selected);
-                serviceList.remove(selected);
+                serviceList.remove(indexOf(selected));
+                clearForm();
                 showAlert("Успех", "Услуга успешно удалена");
             }
         });
+    }
+
+    // equals у YogaService не различает филиалы, поэтому ищем именно этот объект
+    private int indexOf(YogaService service) {
+        for (int i = 0; i < serviceList.size(); i++) {
+            if (serviceList.get(i) == service) return i;
+        }
+        return -1;
+    }
+
+    private boolean hasOtherServiceNamed(YogaService service) {
+        return serviceList.stream()
+                .anyMatch(s -> s != service && s.getName().equals(service.getName()));
+    }
+
+    private boolean isDuplicate(YogaService service, YogaService ignore) {
+        return serviceList.stream().anyMatch(s -> s != ignore
+                && s.getName().equals(service.getName())
+                && s.getDateTime().equals(service.getDateTime())
+                && s.getBranch().getName().equals(service.getBranch().getName()));
     }
 
     @FXML
@@ -293,9 +329,12 @@ public class ServiceController {
             return;
         }
 
+        // занятые в этот день берём из расписания
         List<Trainer> available = trainerList.stream()
                 .filter(t -> t.getSpecialization() == selectedType)
-                .filter(t -> t.isAvailable(selectedDate))
+                .filter(t -> serviceList.stream().noneMatch(s ->
+                        s.getTrainer().getName().equals(t.getName())
+                                && s.getDateTime().toLocalDate().equals(selectedDate)))
                 .collect(Collectors.toList());
 
         if (available.isEmpty()) {
@@ -320,21 +359,48 @@ public class ServiceController {
         showAlert("Свободные места", "Доступно мест: " + available + " из " + selected.getMaxParticipants());
     }
 
+    /** Возвращает null и показывает причину, если форма заполнена неверно. */
     private YogaService createServiceFromForm() {
-        LocalTime time = LocalTime.parse(timeComboBox.getValue());
-        LocalDateTime dateTime = LocalDateTime.of(datePicker.getValue(), time);
+        String name = nameField.getText().trim();
+        String location = locationField.getText().trim();
+        YogaService.YogaType type = typeComboBox.getValue();
+        Trainer trainer = trainerComboBox.getValue();
+        YogaBranch branch = branchComboBox.getValue();
+        LocalDate date = datePicker.getValue();
+        String time = timeComboBox.getValue();
 
-        return new YogaService(
-                nameField.getText(),
-                typeComboBox.getValue(),
-                locationField.getText(),
-                Double.parseDouble(priceField.getText()),
-                trainerComboBox.getValue(),
-                Integer.parseInt(maxParticipantsField.getText()),
-                dateTime,
-                branchComboBox.getValue(),
-                Double.parseDouble(durationField.getText())
-        );
+        if (name.isEmpty() || location.isEmpty() || type == null || trainer == null
+                || branch == null || date == null || time == null) {
+            showAlert("Ошибка", "Заполните все поля: название, адрес, тип, тренер, филиал, дата и время");
+            return null;
+        }
+        if (name.contains("|") || location.contains("|")) {
+            showAlert("Ошибка", "Символ | использовать нельзя");
+            return null;
+        }
+        if (trainer.getSpecialization() != type) {
+            showAlert("Ошибка", "Выбранный тренер не специализируется на " + type);
+            return null;
+        }
+
+        double price;
+        double duration;
+        int maxParticipants;
+        try {
+            price = Double.parseDouble(priceField.getText().trim().replace(',', '.'));
+            duration = Double.parseDouble(durationField.getText().trim().replace(',', '.'));
+            maxParticipants = Integer.parseInt(maxParticipantsField.getText().trim());
+        } catch (NumberFormatException e) {
+            showAlert("Ошибка", "Цена и длительность должны быть числами, количество мест — целым числом");
+            return null;
+        }
+        if (!(price > 0) || !(duration > 0) || maxParticipants < 1) {
+            showAlert("Ошибка", "Цена, длительность и количество мест должны быть больше нуля");
+            return null;
+        }
+
+        return new YogaService(name, type, location, price, trainer, maxParticipants,
+                LocalDateTime.of(date, LocalTime.parse(time)), branch, duration);
     }
 
     private void populateForm(YogaService service) {

@@ -16,7 +16,7 @@ public class TrainerController {
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$");
     private static final Pattern NAME_PATTERN = Pattern.compile("^[\\p{L} .'-]+$");
     private static final double MIN_RATE = 5.0;
-    private static final double MAX_RATE = 500.0;
+    private static final double MAX_RATE = 10000.0;
 
     @FXML private TableView<Trainer> trainerTable;
     @FXML private TableColumn<Trainer, String> nameColumn;
@@ -92,7 +92,7 @@ public class TrainerController {
         phoneField.setText(trainer.getPhone());
         emailField.setText(trainer.getEmail());
         specializationComboBox.setValue(trainer.getSpecialization());
-        rateField.setText(String.format("%.2f", trainer.getRatePerHour()));
+        rateField.setText(String.valueOf(trainer.getRatePerHour()));
     }
 
     private void setButtonsDisabled(boolean disabled) {
@@ -131,7 +131,15 @@ public class TrainerController {
 
         try {
             Trainer updatedTrainer = validateAndCreateTrainer();
-            FileManager.editTrainer(selected.getName(), updatedTrainer);
+            boolean duplicate = trainerList.stream()
+                    .anyMatch(t -> t != selected && t.equals(updatedTrainer));
+            if (duplicate) {
+                throw new DuplicateTrainerException("Такой тренер уже существует в системе.");
+            }
+            if (!FileManager.editTrainer(selected, updatedTrainer)) {
+                throw new IllegalStateException("Тренер не найден в файле. Откройте окно заново.");
+            }
+            YogaServiceManager.renameTrainer(selected.getName(), updatedTrainer.getName());
             trainerList.set(trainerList.indexOf(selected), updatedTrainer);
             showSuccess("Изменения сохранены", "Данные тренера успешно обновлены!");
         } catch (ValidationException e) {
@@ -157,7 +165,7 @@ public class TrainerController {
         confirmation.showAndWait().ifPresent(response -> {
             if (response == ButtonType.OK) {
                 try {
-                    FileManager.removeTrainer(selected.getName());
+                    FileManager.removeTrainer(selected);
                     trainerList.remove(selected);
                     showSuccess("Тренер удален", "Тренер " + selected.getName() + " успешно удален из системы.");
                 } catch (Exception e) {
@@ -198,7 +206,7 @@ public class TrainerController {
         }
         double rate;
         try {
-            rate = Double.parseDouble(rateField.getText());
+            rate = Double.parseDouble(rateField.getText().trim().replace(',', '.'));
         } catch (NumberFormatException e) {
             throw new ValidationException("Ставка должна быть числом.");
         }

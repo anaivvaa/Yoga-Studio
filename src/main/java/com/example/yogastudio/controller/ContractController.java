@@ -11,7 +11,6 @@ import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 public class ContractController {
@@ -54,7 +53,7 @@ public class ContractController {
             @Override
             public void updateItem(LocalDate date, boolean empty) {
                 super.updateItem(date, empty);
-                if (date.isBefore(LocalDate.now())) {
+                if (!empty && date != null && date.isBefore(LocalDate.now())) {
                     setDisable(true);
                     setStyle("-fx-background-color: #EEEEEE;");
                 }
@@ -65,7 +64,7 @@ public class ContractController {
             @Override
             public void updateItem(LocalDate date, boolean empty) {
                 super.updateItem(date, empty);
-                if (date.isBefore(LocalDate.now())) {
+                if (!empty && date != null && date.isBefore(LocalDate.now())) {
                     setDisable(true);
                     setStyle("-fx-background-color: #EEEEEE;");
                 }
@@ -122,6 +121,8 @@ public class ContractController {
 
     @FXML
     private void addContract() {
+        // клиент мог быть добавлен, пока окно договоров было открыто
+        clients = FileManager.readClients();
         String name = nameField.getText();
         Client client = findClientByName(name);
         LocalDate start = startDatePicker.getValue();
@@ -166,7 +167,7 @@ public class ContractController {
         if (selected != null) {
             boolean confirmed = showConfirmation("Вы действительно хотите удалить выбранный контракт?");
             if (confirmed) {
-                ContractManager.deleteContract(selected, new ArrayList<>(contractList));
+                ContractManager.deleteContract(selected);
                 contractList.remove(selected);
                 showInfo("Контракт удалён.");
             }
@@ -183,6 +184,7 @@ public class ContractController {
             return;
         }
 
+        clients = FileManager.readClients();
         Client client = findClientByName(nameField.getText());
         LocalDate start = startDatePicker.getValue();
         LocalDate end = endDatePicker.getValue();
@@ -201,20 +203,25 @@ public class ContractController {
 
         Contract updated = new Contract(client, service, start, end, paymentType);
         updated.setPaid(paid);
-        ContractManager.editContract(old, updated, new ArrayList<>(contractList));
-        int index = contractList.indexOf(old);
-        contractList.set(index, updated);
-        contractTable.refresh();
-        showInfo("Контракт обновлён.");
+        if (replaceContract(old, updated)) {
+            showInfo("Контракт обновлён.");
+        }
     }
 
     @FXML
     private void markAsPaid() {
         Contract selected = contractTable.getSelectionModel().getSelectedItem();
-        if (selected != null && !selected.isPaid()) {
-            selected.setPaid(true);
-            ContractManager.editContract(selected, selected, new ArrayList<>(contractList));
-            contractTable.refresh();
+        if (selected == null) {
+            showAlert("Сначала выберите контракт.");
+            return;
+        }
+        if (selected.isPaid()) {
+            showInfo("Контракт уже оплачен.");
+            return;
+        }
+        Contract paidContract = new Contract(selected.getClient(), selected.getService(), selected.getStartDate(),
+                selected.getEndDate(), selected.getPaymentType(), selected.getTotalCost(), true);
+        if (replaceContract(selected, paidContract)) {
             showInfo("Контракт помечен как оплаченный.");
         }
     }
@@ -240,15 +247,28 @@ public class ContractController {
             return;
         }
 
-        selected.setStartDate(start);
-        selected.setEndDate(end);
-        selected.setService(service);
-        selected.setPaymentType(paymentType);
-        selected.setPaid(paidCheckBox.isSelected());
+        // новый объект вместо поочерёдной смены дат: иначе перенос на более поздний период вызывал ошибку
+        Contract recalculated = new Contract(selected.getClient(), service, start, end, paymentType);
+        recalculated.setPaid(paidCheckBox.isSelected());
+        if (replaceContract(selected, recalculated)) {
+            totalCostField.setText(String.valueOf(recalculated.getTotalCost()));
+        }
+    }
 
-        totalCostField.setText(String.valueOf(selected.getTotalCost()));
-        ContractManager.editContract(selected, selected, new ArrayList<>(contractList));
-        contractTable.refresh();
+    private boolean replaceContract(Contract old, Contract updated) {
+        int index = contractList.indexOf(old);
+        try {
+            ContractManager.editContract(old, updated);
+        } catch (IllegalStateException e) {
+            showAlert(e.getMessage());
+            return false;
+        }
+        contractList.set(index, updated);
+        // при активном поиске отредактированная строка может скрыться
+        if (filteredContracts.contains(updated)) {
+            contractTable.getSelectionModel().select(updated);
+        }
+        return true;
     }
 
 

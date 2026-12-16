@@ -64,11 +64,6 @@ public class RaportController {
         allTrainers = FileManager.readTrainers();
         allServices = YogaServiceManager.readServices(allTrainers, allBranches);
         allContracts = ContractManager.readContracts(allClients, allServices);
-        allContracts = ContractManager.readContracts(allClients, allServices);
-
-        for (Contract c : allContracts) {
-            c.setService(c.getService());
-        }
 
         cityColumn.setCellValueFactory(new PropertyValueFactory<>("city"));
         incomeColumn.setCellValueFactory(new PropertyValueFactory<>("totalIncome"));
@@ -144,7 +139,7 @@ public class RaportController {
                 toCurrencyField.setText("Введите сумму");
                 return;
             }
-            double mdlAmount = Double.parseDouble(input);
+            double mdlAmount = Double.parseDouble(input.replace(',', '.'));
             if (mdlAmount < 0) {
                 toCurrencyField.setText("Сумма не может быть отрицательной");
                 showAlert("Ошибка конвертации", "Пожалуйста, введите положительное число");

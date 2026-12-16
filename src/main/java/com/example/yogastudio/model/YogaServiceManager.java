@@ -1,32 +1,27 @@
 package com.example.yogastudio.model;
 
-import com.example.yogastudio.model.*;
-import java.io.*;
-import java.nio.file.*;
 import java.time.LocalDateTime;
 import java.util.*;
 
 public class YogaServiceManager {
-    private static final String FILE_NAME = "/Files/YogaService.txt";
+    private static final String FILE_NAME = "YogaService.txt";
+    // участники занятия записываются десятым полем: Имя~Телефон;Имя~Телефон
+    private static final String PARTICIPANT_SEPARATOR = ";";
+    private static final String FIELD_SEPARATOR = "~";
 
     public static List<YogaService> readServices(List<Trainer> allTrainers, List<YogaBranch> allBranches) {
         List<YogaService> services = new ArrayList<>();
+        List<Client> allClients = null;
 
-        try (BufferedReader reader = new BufferedReader(
-                new InputStreamReader(FileManager.class.getResourceAsStream(FILE_NAME)))) {
+        for (String line : Storage.readLines(FILE_NAME)) {
+            String[] parts = line.split("\\|");
 
-            if (reader == null) {
-                System.err.println("Не удалось найти файл: " + FILE_NAME);
-                return services;
+            if (parts.length != 9 && parts.length != 10) {
+                System.err.println("Неверный формат строки: " + line);
+                continue;
             }
 
-            String line;
-            while ((line = reader.readLine()) != null) {
-                System.out.println("Reading line: " + line);
-                String[] parts = line.split("\\|");
-
-                if (parts.length != 9) continue;
-
+            try {
                 String name = parts[0].trim();
                 YogaService.YogaType type = YogaService.YogaType.valueOf(parts[1].trim());
                 String location = parts[2].trim();
@@ -51,11 +46,24 @@ public class YogaServiceManager {
 
                 YogaService service = new YogaService(name, type, location, price, trainer,
                         maxParticipants, dateTime, branch, duration);
-                services.add(service);
-            }
 
-        } catch (IOException e) {
-            e.printStackTrace();
+                if (parts.length == 10) {
+                    if (allClients == null) {
+                        allClients = FileManager.readClients();
+                    }
+                    for (String entry : parts[9].split(PARTICIPANT_SEPARATOR)) {
+                        String[] key = entry.split(FIELD_SEPARATOR);
+                        if (key.length != 2) continue;
+                        service.getParticipants().add(allClients.stream()
+                                .filter(c -> c.getName().equals(key[0]) && c.getPhone().equals(key[1]))
+                                .findFirst()
+                                .orElse(new Client(key[0], key[1], "", "", null)));
+                    }
+                }
+                services.add(service);
+            } catch (RuntimeException e) {
+                System.err.println("Ошибка в строке услуги: " + line);
+            }
         }
 
         return services;
@@ -63,44 +71,50 @@ public class YogaServiceManager {
 
 
     public static void addService(YogaService service) {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(FILE_NAME, true))) {
-            writer.write(formatService(service));
-            writer.newLine();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
+        Storage.appendLine(FILE_NAME, formatService(service));
     }
 
     public static void editService(YogaService oldService, YogaService newService) {
-        try {
-            List<String> lines = Files.readAllLines(Paths.get(FILE_NAME));
-            String oldKey = oldService.getName() + "|" + oldService.getDateTime();
-            for (int i = 0; i < lines.size(); i++) {
-                if (lines.get(i).startsWith(oldKey)) {
-                    lines.set(i, formatService(newService));
-                    break;
-                }
-            }
-            Files.write(Paths.get(FILE_NAME), lines);
-        } catch (IOException e) {
-            e.printStackTrace();
+        List<String> lines = Storage.readLines(FILE_NAME);
+        int index = indexOf(lines, oldService);
+        if (index < 0) {
+            throw new IllegalStateException("Услуга не найдена в файле. Откройте окно заново.");
         }
+        lines.set(index, formatService(newService));
+        Storage.writeLines(FILE_NAME, lines);
     }
 
 
     public static void deleteService(YogaService service) {
-        try {
-            List<String> lines = Files.readAllLines(Paths.get(FILE_NAME));
-            String key = service.getName() + "|" + service.getDateTime();
-            lines.removeIf(line -> line.startsWith(key));
-            Files.write(Paths.get(FILE_NAME), lines);
-        } catch (IOException e) {
-            e.printStackTrace();
+        List<String> lines = Storage.readLines(FILE_NAME);
+        int index = indexOf(lines, service);
+        if (index >= 0) {
+            lines.remove(index);
+            Storage.writeLines(FILE_NAME, lines);
         }
     }
 
+    /** Сохраняет изменения того же занятия (например, список участников). */
+    public static void updateService(YogaService updatedService) {
+        editService(updatedService, updatedService);
+    }
+
+    // занятие определяется названием, датой со временем и филиалом
+    private static int indexOf(List<String> lines, YogaService service) {
+        for (int i = 0; i < lines.size(); i++) {
+            String[] parts = lines.get(i).split("\\|");
+            if (parts.length >= 9
+                    && parts[0].trim().equals(service.getName())
+                    && parts[6].trim().equals(service.getDateTime().toString())
+                    && parts[8].trim().equals(service.getBranch().getName())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private static String formatService(YogaService service) {
-        return String.join("|",
+        String line = String.join("|",
                 service.getName(),
                 service.getType().name(),
                 service.getLocation(),
@@ -111,36 +125,62 @@ public class YogaServiceManager {
                 String.valueOf(service.getDurationInHours()),
                 service.getBranch().getName()
         );
+        if (service.getParticipants().isEmpty()) {
+            return line;
+        }
+        return line + "|" + service.getParticipants().stream()
+                .map(c -> c.getName() + FIELD_SEPARATOR + c.getPhone())
+                .collect(java.util.stream.Collectors.joining(PARTICIPANT_SEPARATOR));
     }
+
     public static int getBookedCount(YogaService service) {
-        // Здесь можно интегрировать с системой бронирования
-        return 0; // Пока нет данных — считаем, что никто не записан
+        return service.getParticipants().size();
     }
 
-    public static void updateService(YogaService updatedService) {
-        try {
-            List<String> lines = Files.readAllLines(Paths.get(FILE_NAME));
-            String key = updatedService.getName() + "|" + updatedService.getDateTime();
-            boolean found = false;
+    public static void renameTrainer(String oldName, String newName) {
+        rename(4, oldName, newName);
+    }
 
-            for (int i = 0; i < lines.size(); i++) {
-                if (lines.get(i).startsWith(key)) {
-                    lines.set(i, formatService(updatedService));
-                    found = true;
-                    break;
-                }
+    public static void renameBranch(String oldName, String newName) {
+        rename(8, oldName, newName);
+    }
+
+    private static void rename(int column, String oldName, String newName) {
+        if (oldName.equals(newName)) return;
+        List<String> lines = Storage.readLines(FILE_NAME);
+        for (int i = 0; i < lines.size(); i++) {
+            String[] parts = lines.get(i).split("\\|");
+            if (parts.length >= 9 && parts[column].trim().equals(oldName)) {
+                parts[column] = newName;
+                lines.set(i, String.join("|", parts));
             }
+        }
+        Storage.writeLines(FILE_NAME, lines);
+    }
 
-            if (!found) {
-                lines.add(formatService(updatedService));
+    /** Перенос изменённых имени и телефона клиента в списки участников. */
+    public static void renameParticipant(Client oldClient, Client newClient) {
+        String from = oldClient.getName() + FIELD_SEPARATOR + oldClient.getPhone();
+        String to = newClient == null ? null : newClient.getName() + FIELD_SEPARATOR + newClient.getPhone();
+        List<String> lines = Storage.readLines(FILE_NAME);
+        boolean changed = false;
+        for (int i = 0; i < lines.size(); i++) {
+            String[] parts = lines.get(i).split("\\|");
+            if (parts.length != 10) continue;
+            List<String> entries = new ArrayList<>(Arrays.asList(parts[9].split(PARTICIPANT_SEPARATOR)));
+            int index = entries.indexOf(from);
+            if (index < 0) continue;
+            if (to == null) {
+                entries.remove(index);
+            } else {
+                entries.set(index, to);
             }
-
-            Files.write(Paths.get(FILE_NAME), lines);
-        } catch (IOException e) {
-            e.printStackTrace();
+            String head = String.join("|", Arrays.copyOf(parts, 9));
+            lines.set(i, entries.isEmpty() ? head : head + "|" + String.join(PARTICIPANT_SEPARATOR, entries));
+            changed = true;
+        }
+        if (changed) {
+            Storage.writeLines(FILE_NAME, lines);
         }
     }
-
-
 }
-
